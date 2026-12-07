@@ -33,4 +33,47 @@ window.runBench = async ({ model = 'full', conf = 0.5 } = {}) => {
   }
   return out;
 };
+
+window.runCropBench = async ({ model = 'full', conf = 0.5, boxes = [] } = {}) => {
+  const fileset = await FilesetResolver.forVisionTasks('./mediapipe/wasm');
+  const lm = await PoseLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: `./models/pose_landmarker_${model}.task`, delegate: 'CPU' },
+    runningMode: 'IMAGE', numPoses: 1,
+    minPoseDetectionConfidence: conf, minPosePresenceConfidence: conf, minTrackingConfidence: conf,
+  });
+  const bgr = new Uint8Array(await (await fetch('./.bench/frames.bin')).arrayBuffer());
+  const full = document.createElement('canvas'); full.width = W; full.height = H;
+  const fctx = full.getContext('2d');
+  const img = fctx.createImageData(W, H);
+  const crop = document.createElement('canvas');
+  const cctx = crop.getContext('2d');
+  const out = [];
+  for (let f = 0; f < bgr.length / (W * H * 3); f++) {
+    for (let p = 0, q = f * W * H * 3; p < W * H; p++, q += 3) {
+      img.data[p * 4] = bgr[q + 2]; img.data[p * 4 + 1] = bgr[q + 1]; img.data[p * 4 + 2] = bgr[q]; img.data[p * 4 + 3] = 255;
+    }
+    fctx.putImageData(img, 0, 0);
+    const persons = [];
+    for (const box of (boxes[f] ?? [])) {
+      const [x1, y1, x2, y2] = box;
+      const bw = x2 - x1, bh = y2 - y1;
+      const cx1 = Math.max(0, Math.floor(x1 - bw * 0.25));
+      const cy1 = Math.max(0, Math.floor(y1 - bh * 0.25));
+      const cx2 = Math.min(W, Math.ceil(x2 + bw * 0.25));
+      const cy2 = Math.min(H, Math.ceil(y2 + bh * 0.25));
+      const cw = Math.max(16, cx2 - cx1), ch = Math.max(16, cy2 - cy1);
+      crop.width = cw; crop.height = ch;
+      cctx.drawImage(full, cx1, cy1, cw, ch, 0, 0, cw, ch);
+      const r = lm.detect(crop);
+      if (r.landmarks.length) {
+        persons.push({
+          image: r.landmarks[0].map((l) => [cx1 + l.x * cw, cy1 + l.y * ch, l.visibility]),
+          world: r.worldLandmarks[0].map((l) => [l.x, l.y, l.z, l.visibility]),
+        });
+      }
+    }
+    out.push({ persons });
+  }
+  return out;
+};
 </script>
