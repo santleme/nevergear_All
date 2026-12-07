@@ -1,0 +1,533 @@
+{
+ "skeleton": {
+  "keypoint_names": [
+   "Hip",
+   "RHip",
+   "RKnee",
+   "RAnkle",
+   "RBigToe",
+   "RSmallToe",
+   "RHeel",
+   "LHip",
+   "LKnee",
+   "LAnkle",
+   "LBigToe",
+   "LSmallToe",
+   "LHeel",
+   "Neck",
+   "Head",
+   "Nose",
+   "RShoulder",
+   "RElbow",
+   "RWrist",
+   "LShoulder",
+   "LElbow",
+   "LWrist"
+  ],
+  "edges": [
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    8,
+    9
+   ],
+   [
+    9,
+    10
+   ],
+   [
+    10,
+    11
+   ],
+   [
+    9,
+    12
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    13,
+    14
+   ],
+   [
+    14,
+    15
+   ],
+   [
+    13,
+    16
+   ],
+   [
+    16,
+    17
+   ],
+   [
+    17,
+    18
+   ],
+   [
+    13,
+    19
+   ],
+   [
+    19,
+    20
+   ],
+   [
+    20,
+    21
+   ]
+  ],
+  "named_ids": [
+   19,
+   12,
+   14,
+   16,
+   21,
+   23,
+   25,
+   11,
+   13,
+   15,
+   20,
+   22,
+   24,
+   18,
+   17,
+   0,
+   6,
+   8,
+   10,
+   5,
+   7,
+   9
+  ],
+  "named_names": [
+   "Hip",
+   "RHip",
+   "RKnee",
+   "RAnkle",
+   "RBigToe",
+   "RSmallToe",
+   "RHeel",
+   "LHip",
+   "LKnee",
+   "LAnkle",
+   "LBigToe",
+   "LSmallToe",
+   "LHeel",
+   "Neck",
+   "Head",
+   "Nose",
+   "RShoulder",
+   "RElbow",
+   "RWrist",
+   "LShoulder",
+   "LElbow",
+   "LWrist"
+  ],
+  "shoulder_neck_hip": [
+   "RShoulder",
+   "LShoulder",
+   "Hip",
+   "Neck"
+  ],
+  "has_toe_heel": true,
+  "L_R_direction_idx": [
+   20,
+   24,
+   21,
+   25
+  ]
+ },
+ "angle_dict": {
+  "right ankle": [
+   [
+    "RKnee",
+    "RAnkle",
+    "RBigToe",
+    "RHeel"
+   ],
+   "dorsiflexion",
+   90,
+   1
+  ],
+  "left ankle": [
+   [
+    "LKnee",
+    "LAnkle",
+    "LBigToe",
+    "LHeel"
+   ],
+   "dorsiflexion",
+   90,
+   1
+  ],
+  "right knee": [
+   [
+    "RAnkle",
+    "RKnee",
+    "RHip"
+   ],
+   "flexion",
+   -180,
+   1
+  ],
+  "left knee": [
+   [
+    "LAnkle",
+    "LKnee",
+    "LHip"
+   ],
+   "flexion",
+   -180,
+   1
+  ],
+  "right hip": [
+   [
+    "RKnee",
+    "RHip",
+    "Hip",
+    "Neck"
+   ],
+   "flexion",
+   0,
+   -1
+  ],
+  "left hip": [
+   [
+    "LKnee",
+    "LHip",
+    "Hip",
+    "Neck"
+   ],
+   "flexion",
+   0,
+   -1
+  ],
+  "right shoulder": [
+   [
+    "RElbow",
+    "RShoulder",
+    "Hip",
+    "Neck"
+   ],
+   "flexion",
+   0,
+   -1
+  ],
+  "left shoulder": [
+   [
+    "LElbow",
+    "LShoulder",
+    "Hip",
+    "Neck"
+   ],
+   "flexion",
+   0,
+   -1
+  ],
+  "right elbow": [
+   [
+    "RWrist",
+    "RElbow",
+    "RShoulder"
+   ],
+   "flexion",
+   180,
+   -1
+  ],
+  "left elbow": [
+   [
+    "LWrist",
+    "LElbow",
+    "LShoulder"
+   ],
+   "flexion",
+   180,
+   -1
+  ],
+  "right wrist": [
+   [
+    "RElbow",
+    "RWrist",
+    "RIndex"
+   ],
+   "flexion",
+   -180,
+   1
+  ],
+  "left wrist": [
+   [
+    "LElbow",
+    "LIndex",
+    "LWrist"
+   ],
+   "flexion",
+   -180,
+   1
+  ],
+  "right foot": [
+   [
+    "RBigToe",
+    "RHeel"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "left foot": [
+   [
+    "LBigToe",
+    "LHeel"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "right shank": [
+   [
+    "RAnkle",
+    "RKnee"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "left shank": [
+   [
+    "LAnkle",
+    "LKnee"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "right thigh": [
+   [
+    "RKnee",
+    "RHip"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "left thigh": [
+   [
+    "LKnee",
+    "LHip"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "pelvis": [
+   [
+    "LHip",
+    "RHip"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "trunk": [
+   [
+    "Neck",
+    "Hip"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "shoulders": [
+   [
+    "LShoulder",
+    "RShoulder"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "head": [
+   [
+    "Head",
+    "Neck"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "right arm": [
+   [
+    "RElbow",
+    "RShoulder"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "left arm": [
+   [
+    "LElbow",
+    "LShoulder"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "right forearm": [
+   [
+    "RWrist",
+    "RElbow"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "left forearm": [
+   [
+    "LWrist",
+    "LElbow"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "right hand": [
+   [
+    "RIndex",
+    "RWrist"
+   ],
+   "horizontal",
+   0,
+   -1
+  ],
+  "left hand": [
+   [
+    "LIndex",
+    "LWrist"
+   ],
+   "horizontal",
+   0,
+   -1
+  ]
+ },
+ "angle_names": [
+  "right ankle",
+  "left ankle",
+  "right knee",
+  "left knee",
+  "right hip",
+  "left hip",
+  "right shoulder",
+  "left shoulder",
+  "right elbow",
+  "left elbow",
+  "right wrist",
+  "left wrist",
+  "right foot",
+  "left foot",
+  "right shank",
+  "left shank",
+  "right thigh",
+  "left thigh",
+  "pelvis",
+  "trunk",
+  "shoulders",
+  "head",
+  "right arm",
+  "left arm",
+  "right forearm",
+  "left forearm"
+ ],
+ "pose": {
+  "pose_model": "body_with_feet",
+  "mode": "lightweight",
+  "det_frequency": 4,
+  "keypoint_likelihood_threshold": 0.3,
+  "average_likelihood_threshold": 0.5,
+  "keypoint_number_threshold": 0.3,
+  "match_by": "keypoints",
+  "min_iou": 0.2,
+  "max_distance": 250,
+  "max_unseen_time": 1.0,
+  "predict_displacement": false
+ },
+ "visible_side": [
+  "auto",
+  "front",
+  "none"
+ ],
+ "realtime": {
+  "fps": 30,
+  "smoothing": {
+   "enabled": true,
+   "min_cutoff": 1.0,
+   "beta": 0.01,
+   "d_cutoff": 1.0
+  }
+ },
+ "models": {
+  "detector": {
+   "file": "models/yolox_tiny.onnx",
+   "input_size": [
+    416,
+    416
+   ],
+   "score_thr": 0.3,
+   "pad_value": 114,
+   "output": "dets [1,N,5] = x1,y1,x2,y2,score (NMS inside the graph)"
+  },
+  "pose": {
+   "file": "models/rtmpose_s_halpe26.onnx",
+   "input_size": [
+    192,
+    256
+   ],
+   "mean": [
+    123.675,
+    116.28,
+    103.53
+   ],
+   "std": [
+    58.395,
+    57.12,
+    57.375
+   ],
+   "simcc_split_ratio": 2.0,
+   "bbox_padding": 1.25
+  }
+ }
+}

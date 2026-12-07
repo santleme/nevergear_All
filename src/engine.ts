@@ -15,7 +15,7 @@ import {
 export const CONTRACT_VERSION = 1;
 export const SHOULDER_NECK_HIP = ['RShoulder', 'LShoulder', 'Hip', 'Neck'];
 
-/** Content of web/data/config.json, written by oracle/export_fixtures.py */
+/** Content of web/data/config.json (skeleton, angle_dict, pose and realtime settings from Sports2D). */
 export interface BrowserConfig {
   skeleton: {
     keypoint_names: string[];

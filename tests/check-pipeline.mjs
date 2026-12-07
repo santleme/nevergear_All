@@ -1,4 +1,5 @@
 // Micro-etapa 2.4: full per-frame contract in JS (engine.ts) vs Python process_frame, 12 frames.
+import { gunzipSync } from 'node:zlib';
 import { buildSync } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,7 +12,7 @@ buildSync({ entryPoints: [path.join(root, 'src/engine.ts')], bundle: true, forma
 const eng = await import(pathToFileURL(out).href);
 const cfg = JSON.parse(readFileSync(path.join(root, 'web/data/config.json'), 'utf8'));
 const seq = JSON.parse(readFileSync(path.join(root, 'tests/fixtures/sequence.json'), 'utf8'));
-const frames = readFileSync(path.join(root, 'tests/fixtures/frames.bin'));
+const frames = gunzipSync(readFileSync(path.join(root, 'tests/fixtures/frames.bin.gz')));
 const fb = seq.height * seq.width * 3;
 
 const rt = { Tensor: ort.Tensor };

@@ -1,4 +1,5 @@
 // Micro-etapa 2.1: detector + pose tracker in JS (onnxruntime-node) vs rtmlib in Python, same frames.
+import { gunzipSync } from 'node:zlib';
 import { buildSync } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -12,7 +13,7 @@ const rt = await import(pathToFileURL(out).href);
 
 const fx = path.join(root, 'tests/fixtures');
 const seq = JSON.parse(readFileSync(path.join(fx, 'sequence.json'), 'utf8'));
-const frames = readFileSync(path.join(fx, 'frames.bin'));
+const frames = gunzipSync(readFileSync(path.join(fx, 'frames.bin.gz')));
 const frameBytes = seq.height * seq.width * 3;
 
 const detSession = await ort.InferenceSession.create(path.join(root, 'web/models/yolox_tiny.onnx'));

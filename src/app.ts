@@ -1,6 +1,6 @@
 /*
  * Browser app: webcam -> PoseEngine (onnxruntime-web, WebGPU with WASM fallback) -> overlay, angle
- * panel, physiotherapy rules and feedback. Same UI as the WebSocket prototype (Sports2D web_proto),
+ * panel, physiotherapy rules and feedback. Same UI as the earlier WebSocket prototype,
  * no server needed for inference.
  */
 

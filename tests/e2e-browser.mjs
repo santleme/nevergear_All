@@ -1,12 +1,12 @@
-// End-to-end: real Chromium, fake webcam fed by tests/fixtures/fake_camera.y4m (from demo.mp4).
-// Needs: npm run serve
+// End-to-end: real Chromium, fake webcam from tests/.build/fake_camera.y4m (see make-fake-camera.mjs).
+// Needs the server up: npm run serve (in another terminal)
 import { chromium } from 'playwright-core';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const y4m = path.join(root, 'tests/fixtures/fake_camera.y4m');
+const y4m = path.join(root, 'tests/.build/fake_camera.y4m');
 const shot = process.env.E2E_SHOT ?? path.join(os.tmpdir(), 'sports2d-e2e.png');
 const url = process.env.E2E_URL ?? 'http://127.0.0.1:8000/';
 
