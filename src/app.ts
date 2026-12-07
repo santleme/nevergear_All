@@ -8,6 +8,7 @@ import * as ort from 'onnxruntime-web';
 import { BrowserConfig, FrameOut, FrameSession, PoseEngine } from './engine';
 import { ImageBgr, RuntimeLike, SessionLike } from './rtmlib';
 import { MotionRules, RuleEvent, limbSymmetry } from './rules';
+import { MuscleDynamicsPayload, MyoSuiteViewer } from './avatar';
 
 const CAPTURE_W = 640, CAPTURE_H = 480;
 const JOINT_PT: Record<string, string> = {
@@ -35,6 +36,8 @@ let rules: MotionRules | null = null;
 let stream: MediaStream | null = null;
 let running = false;
 let fpsCount = 0, fpsSince = performance.now(), fps = 0;
+let avatar: MyoSuiteViewer | null = null;
+let heatmapTimer: number | null = null;
 
 // ---------------------------------------------------------------- runtime (onnxruntime-web)
 /** WebGPU when the browser exposes an adapter, otherwise WASM. */
@@ -212,7 +215,10 @@ async function loop(): Promise<void> {
     const person = primaryPerson(out);
     draw(out, person);
     updatePanel(person);
-    if (person) handleEvents(rules.update(person.angles));
+    if (person) {
+      handleEvents(rules.update(person.angles));
+      avatar?.updateFromAngles(person.angles);
+    }
     fpsCount += 1;
     const now = performance.now();
     if (now - fpsSince >= 1000) {
@@ -300,3 +306,59 @@ $('side').addEventListener('change', () => {
 $('repAngle').addEventListener('change', () => { rules = makeRules(); $('reps').textContent = '0'; });
 $('repLow').addEventListener('change', () => { rules = makeRules(); $('reps').textContent = '0'; });
 $('repHigh').addEventListener('change', () => { rules = makeRules(); $('reps').textContent = '0'; });
+
+// ---------------------------------------------------------------- MyoSuite 3D viewer
+async function initAvatar(): Promise<void> {
+  const stage = $('avatar-stage');
+  const statusEl = $('avatar-status');
+  avatar = new MyoSuiteViewer(stage);
+  try {
+    const info = await avatar.load();
+    statusEl.textContent = `MyoSuite pronto: ${info.joints} joints · ${info.muscles} músculos · ${info.bones} grupos ósseos.`;
+  } catch (err: unknown) {
+    statusEl.textContent = `Erro ao carregar MyoSuite: ${(err as Error).message}`;
+  }
+}
+
+const syncVis = () => {
+  avatar?.setVisibility({
+    skin: $<HTMLInputElement>('showSkin').checked,
+    muscles: $<HTMLInputElement>('showMuscles').checked,
+    bones: $<HTMLInputElement>('showBones').checked,
+  });
+};
+$('showSkin').addEventListener('change', syncVis);
+$('showMuscles').addEventListener('change', syncVis);
+$('showBones').addEventListener('change', syncVis);
+
+function playHeatmap(payload: MuscleDynamicsPayload): void {
+  if (!payload.frames?.length || !avatar) return;
+  if (heatmapTimer !== null) window.clearInterval(heatmapTimer);
+  let idx = 0;
+  const apply = () => {
+    const f = payload.frames[idx % payload.frames.length];
+    const colored = avatar?.applyMuscleHeatmap(f.activations) ?? 0;
+    const peakLoad = f.joint_loads_N
+      ? Object.entries(f.joint_loads_N).sort((a, b) => b[1] - a[1])[0]
+      : null;
+    $('avatar-status').textContent = `Mapa de calor (${payload.model}) · t=${f.time.toFixed(2)}s · ` +
+      `${colored} músculos ativos` + (peakLoad ? ` · carga pico ${peakLoad[0]}: ${peakLoad[1].toFixed(0)} N` : '');
+    idx += 1;
+  };
+  apply();
+  heatmapTimer = window.setInterval(apply, Math.max(33, Math.round(1000 / (payload.fps || 30))));
+}
+
+$('heatmapFile').addEventListener('change', async () => {
+  const file = $<HTMLInputElement>('heatmapFile').files?.[0];
+  if (!file) return;
+  playHeatmap(JSON.parse(await file.text()) as MuscleDynamicsPayload);
+});
+
+$('playSampleHeatmap').addEventListener('click', async () => {
+  const res = await fetch('./models/myosuite/sample_heatmap.json');
+  if (!res.ok) { $('avatar-status').textContent = 'sample_heatmap.json não encontrado (rode scripts/mujoco-muscle-dynamics.py).'; return; }
+  playHeatmap(await res.json() as MuscleDynamicsPayload);
+});
+
+void initAvatar();
