@@ -16,6 +16,7 @@ Sports2D no navegador. Câmera → RTMPose → ângulos articulares → regras d
 |---|---|---|
 | Linguagem | TypeScript | `npm run typecheck` |
 | Pose | RTMPose-s Halpe26 + YOLOX-tiny (mesmos pesos do rtmlib) | `check-detector-pose` |
+| Pose alternativa | MediaPipe Pose Landmarker: não substitui o RTMPose neste clipe (ver `docs/opencap-investigation.md`) | `bench:mediapipe` |
 | Inferência | onnxruntime-web, WebGPU com fallback WASM | `e2e` (só WASM provado; headless não tem GPU) |
 | Biomecânica | port seletivo do Sports2D (`src/poseMath.ts`, `src/engine.ts`) | `check-angles`, `check-oneeuro`, `check-pipeline` |
 | Exercícios | regras inspiradas no Physio-Vision (`src/rules.ts`) | `check-rules` (sequências sintéticas com resposta conhecida) |
@@ -27,7 +28,8 @@ Sports2D no navegador. Câmera → RTMPose → ângulos articulares → regras d
 src/      rtmlib.ts (detector + pose + tracker), poseMath.ts, engine.ts, rules.ts, app.ts (UI)
 web/      index.html; gerados: app.js, ort/, models/ (ignorados), data/config.json (versionado)
 tests/    check-*.mjs (paridade), make-fake-camera.mjs, e2e-browser.mjs, fixtures/
-scripts/  fetch-models.mjs, copy-ort.mjs, serve.mjs (estático com COOP/COEP)
+scripts/  fetch-models.mjs, copy-ort.mjs, copy-mediapipe.mjs, serve.mjs (estático com COOP/COEP)
+web/bench-mediapipe.html: página do benchmark MediaPipe (só para medição)
 ```
 
 Fixtures (`tests/fixtures/`), geradas uma vez pelo Sports2D Python (o gerador está no histórico, commit `161be13`, pasta `web_proto/oracle/`):
@@ -62,7 +64,7 @@ Medido e descartado: com openvino instalado, o rtmlib escolhe esse backend e a p
 
 ## Em aberto (sem evidência, então sem código)
 
-- MediaPipe Pose Landmarker × RTMPose: falta benchmark de precisão e latência no mesmo vídeo.
+- MediaPipe × RTMPose: medido em 12 frames, sem gabarito, com resultado negativo (ver investigação). Falta um clipe maior e um gabarito para medir acurácia.
 - WebGPU: falta medir em navegador com GPU e comparar com WASM.
 - Só modo lightweight, sem `predict_displacement`, sem correção de solo, sem pós-processamento de sequência.
 - ADM e repetições só são confiáveis com `visible_side` fixo (o `auto` inverte o sinal).

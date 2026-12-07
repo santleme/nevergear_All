@@ -45,3 +45,16 @@ Data: 2026-12-07. Fontes: READMEs e código dos repos no GitHub (API `gh`), e o 
 1. Medir a concordância entre landmarks 3D do MediaPipe e os ângulos 2D do RTMPose nos 12 quadros. Sem gabarito, só mede concordância, não acurácia.
 2. Testar compatibilidade de formato: gerar um TRC a partir de dados 3D e rodar a IK do OpenSim offline com o `LaiUhlrich2022.osim`. Isso exige ambiente OpenSim (conda).
 3. Verificar licença dos pesos do WHAM e do `.osim` Lai.
+
+## Medição: MediaPipe × RTMPose nos 12 frames (2026-12-07)
+
+Script: `npm run bench:mediapipe` (`MP_MODEL=full|heavy`, `MP_CONF=0.5|0.2`). Compara cada pessoa do MediaPipe com a pessoa do RTMPose mais próxima pelo quadril (até 120 px). Não há gabarito: mede concordância, não acurácia.
+
+| Modelo | Limiar | Frames com pessoa | Pares comparados | Knee dir. (mediana / p90) | Knee esq. (mediana / p90) |
+|---|---|---|---|---|---|
+| full | 0.5 | 1 de 12 | 1 | 1.9° / 1.9° | 2.2° / 2.2° |
+| full | 0.2 | 10 de 12 | 11 | 4.5° / 27.7° | 16.7° / 100.9° |
+| heavy | 0.5 | 1 de 12 | 1 | 0.2° / 0.2° | 2.7° / 2.7° |
+| heavy | 0.2 | 10 de 12 | 12 | 23.8° / 92.1° | 63.3° / 90.4° |
+
+Leitura: com limiar padrão, o MediaPipe quase não detecta a pessoa neste clipe, que tem duas pessoas, uma pulando e uma andando, com contraluz. Com limiar baixo, ele detecta mais, mas com erros grandes. Não há evidência de que ele substitua o RTMPose em 2D neste vídeo. Não medido: a causa dos erros grandes (pareamento errado ou erro do modelo) e o desempenho em outros vídeos. Com 12 frames de um clipe só, o resultado vale só para este clipe.

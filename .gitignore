@@ -4,3 +4,5 @@ web/ort/
 web/app.js
 web/app.js.map
 tests/.build/
+web/.bench/
+web/mediapipe/

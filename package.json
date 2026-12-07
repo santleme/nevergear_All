@@ -11,12 +11,14 @@
     "build": "esbuild src/app.ts --bundle --format=esm --target=es2020 --outfile=web/app.js --sourcemap && node scripts/copy-ort.mjs",
     "test": "node tests/check-oneeuro.mjs && node tests/check-rules.mjs && node tests/check-angles.mjs && node tests/check-detector-pose.mjs && node tests/check-pipeline.mjs",
     "serve": "node scripts/serve.mjs",
-    "e2e": "node tests/make-fake-camera.mjs && node tests/e2e-browser.mjs"
+    "e2e": "node tests/make-fake-camera.mjs && node tests/e2e-browser.mjs",
+    "bench:mediapipe": "node scripts/copy-mediapipe.mjs && node tests/bench-mediapipe.mjs"
   },
   "dependencies": {
     "onnxruntime-web": "^1.31.1"
   },
   "devDependencies": {
+    "@mediapipe/tasks-vision": "1.3.0",
     "esbuild": "^0.28.2",
     "onnxruntime-node": "^1.31.1",
     "playwright-core": "^1.65.2",
