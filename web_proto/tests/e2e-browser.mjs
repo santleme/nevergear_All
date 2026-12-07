@@ -1,5 +1,5 @@
 // End-to-end: real Chromium, fake webcam fed by tests/fixtures/fake_camera.y4m (from demo.mp4).
-// Needs the server running: .venv/bin/uvicorn web_proto.server:app --port 8000
+// Needs: npm run serve
 import { chromium } from 'playwright-core';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import os from 'node:os';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const y4m = path.join(root, 'tests/fixtures/fake_camera.y4m');
 const shot = process.env.E2E_SHOT ?? path.join(os.tmpdir(), 'sports2d-e2e.png');
-const url = process.env.E2E_URL ?? 'http://127.0.0.1:8000/browser/index.html';
+const url = process.env.E2E_URL ?? 'http://127.0.0.1:8000/';
 
 const browser = await chromium.launch({
   headless: true,

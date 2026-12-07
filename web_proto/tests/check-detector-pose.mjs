@@ -15,8 +15,8 @@ const seq = JSON.parse(readFileSync(path.join(fx, 'sequence.json'), 'utf8'));
 const frames = readFileSync(path.join(fx, 'frames.bin'));
 const frameBytes = seq.height * seq.width * 3;
 
-const detSession = await ort.InferenceSession.create(path.join(root, 'browser/models/yolox_tiny.onnx'));
-const poseSession = await ort.InferenceSession.create(path.join(root, 'browser/models/rtmpose_s_halpe26.onnx'));
+const detSession = await ort.InferenceSession.create(path.join(root, 'web/models/yolox_tiny.onnx'));
+const poseSession = await ort.InferenceSession.create(path.join(root, 'web/models/rtmpose_s_halpe26.onnx'));
 const runtime = { Tensor: ort.Tensor };
 const tracker = new rt.PoseTracker(rt.createDetector(detSession, runtime), rt.createPoseModel(poseSession, runtime), 4, false);
 

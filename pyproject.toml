@@ -40,7 +40,6 @@ dependencies = [
 
 [project.optional-dependencies]
 gui = ["PySide6"]
-web = ["fastapi", "uvicorn[standard]"] # real-time web prototype in web_proto/, install with uv pip install -e .[web]
 
 [tool.setuptools]
 packages = {find = {}}

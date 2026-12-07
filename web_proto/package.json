@@ -1,22 +1,26 @@
 {
   "name": "sports2d-browser",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "private": true,
-  "description": "Sports2D pose and angles running fully in the browser (onnxruntime-web). Build with npm run build.",
+  "type": "module",
+  "description": "Sports2D no navegador: RTMPose + onnxruntime-web (WebGPU, fallback WASM), TypeScript. Referência: ../Sports2D.",
+  "license": "BSD-3-Clause",
   "scripts": {
+    "oracle": "uv run --project .. --python 3.12 python -I oracle/export_fixtures.py",
+    "models": "node scripts/fetch-models.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "build": "esbuild src/app.ts --bundle --format=esm --target=es2020 --outfile=browser/app.js --sourcemap && node scripts/copy-ort.mjs",
+    "build": "esbuild src/app.ts --bundle --format=esm --target=es2020 --outfile=web/app.js --sourcemap && node scripts/copy-ort.mjs",
     "test": "node tests/check-oneeuro.mjs && node tests/check-rules.mjs && node tests/check-angles.mjs && node tests/check-detector-pose.mjs && node tests/check-pipeline.mjs",
+    "serve": "node scripts/serve.mjs",
     "e2e": "node tests/e2e-browser.mjs"
   },
-  "license": "BSD-3-Clause",
   "dependencies": {
-    "esbuild": "^0.28.2",
-    "onnxruntime-node": "^1.31.1",
-    "onnxruntime-web": "^1.31.1",
-    "typescript": "^7.0.2"
+    "onnxruntime-web": "^1.31.1"
   },
   "devDependencies": {
-    "playwright-core": "^1.65.2"
+    "esbuild": "^0.28.2",
+    "onnxruntime-node": "^1.31.1",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2"
   }
 }

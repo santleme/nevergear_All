@@ -1,6 +1,6 @@
 /*
  * Browser app: webcam -> PoseEngine (onnxruntime-web, WebGPU with WASM fallback) -> overlay, angle
- * panel, physiotherapy rules and feedback. Same UI as the WebSocket prototype (web_proto/index.html),
+ * panel, physiotherapy rules and feedback. Same UI as the WebSocket prototype (Sports2D web_proto),
  * no server needed for inference.
  */
 
@@ -50,7 +50,7 @@ async function pickProviders(): Promise<Array<'webgpu' | 'wasm'>> {
 
 async function loadModels(cfg: BrowserConfig): Promise<{ rt: RuntimeLike; detectorSession: SessionLike; poseSession: SessionLike; backend: string }> {
   ort.env.wasm.wasmPaths = './ort/';
-  // threads need cross-origin isolation (COOP/COEP headers, set by web_proto/server.py for /browser)
+  // threads need cross-origin isolation (COOP/COEP headers, set by scripts/serve.mjs)
   ort.env.wasm.numThreads = crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
   const modelBase = './models/';
   const providers = await pickProviders();

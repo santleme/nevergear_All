@@ -4,36 +4,36 @@
     Export the data the browser port needs, and the Python reference used by the parity tests.
 
     Run from the repository root, with the project venv:
-        .venv/bin/python web_proto/export_fixtures.py
+        npm run oracle   (uv, usa o Sports2D deste repo: ../Sports2D)
 
     Writes:
-    - web_proto/browser/data/config.json: skeleton, angle_dict, pose and realtime settings
-    - web_proto/tests/fixtures/frames.bin: BGR uint8 frames (N, 480, 640, 3) from Demo/demo.mp4,
+    - web/data/config.json: skeleton, angle_dict, pose and realtime settings
+    - tests/fixtures/frames.bin: BGR uint8 frames (N, 480, 640, 3) from Demo/demo.mp4,
       the size the browser captures
-    - web_proto/tests/fixtures/sequence.json: per frame, the raw detector boxes (on detection frames),
+    - tests/fixtures/sequence.json: per frame, the raw detector boxes (on detection frames),
       the raw pose tracker output, and the process_frame output (the contract)
-    - web_proto/tests/fixtures/oneeuro.json: One Euro filter inputs and outputs, with NaN gaps
-    - web_proto/tests/fixtures/fake_camera.y4m: 90 frames of the demo, used as a fake webcam in e2e tests
+    - tests/fixtures/oneeuro.json: One Euro filter inputs and outputs, with NaN gaps
+    - tests/fixtures/fake_camera.y4m: 90 frames of the demo, used as a fake webcam in e2e tests
 
     Generated files are not committed (see .gitignore).
 '''
 
 import json
-import sys
 from pathlib import Path
 
 import cv2
 import numpy as np
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO))
 
 from Pose2Sim.common import angle_dict, add_shoulder_neck_hip_coords  # noqa: E402
 from Sports2D.realtime import (default_config, get_engine, process_frame, FrameSession,  # noqa: E402
                                OneEuroFilter, SHOULDER_NECK_HIP, DEFAULT_SMOOTHING)
 
-BROWSER_DATA = REPO / 'web_proto' / 'browser' / 'data'
-FIXTURES = REPO / 'web_proto' / 'tests' / 'fixtures'
+BROWSER_DATA = REPO / 'web' / 'data'
+FIXTURES = REPO / 'tests' / 'fixtures'
+import Sports2D  # noqa: E402
+DEMO = Path(Sports2D.__file__).parent / 'Demo' / 'demo.mp4'
 CAPTURE_W, CAPTURE_H = 640, 480
 FIRST_FRAME, N_FRAMES = 60, 12
 
@@ -106,7 +106,7 @@ def record_tracker(engine):
 
 
 def export_sequence(config, engine):
-    cap = cv2.VideoCapture(str(REPO / 'Sports2D' / 'Demo' / 'demo.mp4'))
+    cap = cv2.VideoCapture(str(DEMO))
     cap.set(cv2.CAP_PROP_POS_FRAMES, FIRST_FRAME)
     frames = []
     for _ in range(N_FRAMES):
@@ -139,7 +139,7 @@ def export_fake_camera():
     '''
     Y4M file (YUV420) from the demo video, used as a fake webcam by the end-to-end browser test.
     '''
-    cap = cv2.VideoCapture(str(REPO / 'Sports2D' / 'Demo' / 'demo.mp4'))
+    cap = cv2.VideoCapture(str(DEMO))
     cap.set(cv2.CAP_PROP_POS_FRAMES, FIRST_FRAME)
     with open(FIXTURES / 'fake_camera.y4m', 'wb') as f:
         f.write(f'YUV4MPEG2 W{CAPTURE_W} H{CAPTURE_H} F30:1 Ip A1:1 C420jpeg\n'.encode())
@@ -167,14 +167,38 @@ def export_oneeuro():
     (FIXTURES / 'oneeuro.json').write_text(json.dumps(payload), encoding='utf-8')
 
 
+def export_angles_on_rounded(cfg, seq):
+    '''Python angles on the exact (rounded) contract keypoints, so check-angles tests formula parity alone.'''
+    from Sports2D.process import compute_angles_for_person
+    names = cfg['skeleton']['keypoint_names']
+    lr = [names.index(n) for n in ('LBigToe', 'LHeel', 'RBigToe', 'RHeel')] if all(
+        n in names for n in ('LBigToe', 'LHeel', 'RBigToe', 'RHeel')) else None
+    out = []
+    for step in seq['steps']:
+        frame = []
+        for person in step['result']['persons']:
+            X = np.array([k[0] if k else np.nan for k in person['keypoints']], dtype=float)
+            Y = np.array([k[1] if k else np.nan for k in person['keypoints']], dtype=float)
+            _, angles, side = compute_angles_for_person(
+                X, Y, person['visible_side'], cfg['skeleton']['has_toe_heel'], list(range(len(names))), names,
+                cfg['angle_names'], cfg['angle_dict'], L_R_direction_idx=lr)
+            frame.append({'side': side, 'angles': nan_to_none([float(a) for a in angles])})
+        out.append(frame)
+    (FIXTURES / 'angles_on_rounded.json').write_text(json.dumps(out), encoding='utf-8')
+
+
 def main():
     BROWSER_DATA.mkdir(parents=True, exist_ok=True)
     FIXTURES.mkdir(parents=True, exist_ok=True)
     config = default_config()
+    # same runtime as the JS side: rtmlib would pick openvino when it is installed
+    config['pose']['backend'], config['pose']['device'] = 'onnxruntime', 'cpu'
     engine = get_engine(config)
     export_config(config, engine)
     export_sequence(config, engine)
     export_oneeuro()
+    export_angles_on_rounded(json.loads((BROWSER_DATA / 'config.json').read_text()),
+                             json.loads((FIXTURES / 'sequence.json').read_text()))
     export_fake_camera()
     print('exported:', BROWSER_DATA / 'config.json', FIXTURES / 'frames.bin', FIXTURES / 'sequence.json', FIXTURES / 'oneeuro.json')
 

@@ -9,14 +9,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'tests/.build/engine.mjs');
 buildSync({ entryPoints: [path.join(root, 'src/engine.ts')], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent' });
 const eng = await import(pathToFileURL(out).href);
-const cfg = JSON.parse(readFileSync(path.join(root, 'browser/data/config.json'), 'utf8'));
+const cfg = JSON.parse(readFileSync(path.join(root, 'web/data/config.json'), 'utf8'));
 const seq = JSON.parse(readFileSync(path.join(root, 'tests/fixtures/sequence.json'), 'utf8'));
 const frames = readFileSync(path.join(root, 'tests/fixtures/frames.bin'));
 const fb = seq.height * seq.width * 3;
 
 const rt = { Tensor: ort.Tensor };
-const detectorSession = await ort.InferenceSession.create(path.join(root, 'browser/models/yolox_tiny.onnx'));
-const poseSession = await ort.InferenceSession.create(path.join(root, 'browser/models/rtmpose_s_halpe26.onnx'));
+const detectorSession = await ort.InferenceSession.create(path.join(root, 'web/models/yolox_tiny.onnx'));
+const poseSession = await ort.InferenceSession.create(path.join(root, 'web/models/rtmpose_s_halpe26.onnx'));
 const engine = new eng.PoseEngine(cfg, { rt, detectorSession, poseSession });
 const session = new eng.FrameSession();
 

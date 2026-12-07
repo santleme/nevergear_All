@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'tests/.build/poseMath.mjs');
 buildSync({ entryPoints: [path.join(root, 'src/poseMath.ts')], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent' });
 const pm = await import(pathToFileURL(out).href);
-const cfg = JSON.parse(readFileSync(path.join(root, 'browser/data/config.json'), 'utf8'));
+const cfg = JSON.parse(readFileSync(path.join(root, 'web/data/config.json'), 'utf8'));
 const seq = JSON.parse(readFileSync(path.join(root, 'tests/fixtures/sequence.json'), 'utf8'));
 const names = cfg.skeleton.keypoint_names;
 const ids = names.map((_, i) => i);
