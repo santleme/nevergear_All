@@ -6,3 +6,4 @@ web/app.js.map
 tests/.build/
 web/.bench/
 web/mediapipe/
+.venv-biomech/
