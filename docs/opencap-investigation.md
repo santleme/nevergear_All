@@ -58,3 +58,9 @@ Script: `npm run bench:mediapipe` (`MP_MODEL=full|heavy`, `MP_CONF=0.5|0.2`). Co
 | heavy | 0.2 | 10 de 12 | 12 | 23.8° / 92.1° | 63.3° / 90.4° |
 
 Leitura: com limiar padrão, o MediaPipe quase não detecta a pessoa neste clipe, que tem duas pessoas, uma pulando e uma andando, com contraluz. Com limiar baixo, ele detecta mais, mas com erros grandes. Não há evidência de que ele substitua o RTMPose em 2D neste vídeo. Não medido: a causa dos erros grandes (pareamento errado ou erro do modelo) e o desempenho em outros vídeos. Com 12 frames de um clipe só, o resultado vale só para este clipe.
+
+## Modelo Lai lido sem OpenSim (2026-12-07)
+
+`LaiUhlrich2022.osim` (opencap-core): 35 coordenadas (pelve, quadril, joelho, tornozelo, subtalar, MTP, lombar, braço, cotovelo, antebraço) e 80 elementos de músculo (contagem por regex). O `<MarkerSet>` do modelo base está **vazio**: os marcadores entram na etapa de escala. Por isso a compatibilidade de nomes (16 de 16) é com a escala, não com o modelo em si. A cinemática inversa precisa de posições 3D, que o nosso tracker não produz.
+
+Não foi rodado OpenSim: sem um TRC 3D, a IK não tem entrada. Esse é o próximo bloqueio, depois de um clipe controlado.
